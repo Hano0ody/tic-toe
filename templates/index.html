@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light dark">
+    <title>Tic Tac Toe</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% set spots = ["top left", "top centre", "top right",
+                "middle left", "centre", "middle right",
+                "bottom left", "bottom centre", "bottom right"] %}
+<main class="app">
+    <header class="head">
+        <h1>Tic Tac Toe</h1>
+        <p class="status" aria-live="polite">{{ status }}</p>
+    </header>
+
+    <section class="play">
+        <form class="board" method="post" action="{{ url_for('move') }}">
+            {% for mark in game.board %}
+                {% set i = loop.index0 %}
+                <button type="submit" name="cell" value="{{ i }}"
+                        class="cell{{ ' is-new' if i in fresh }}{{ ' is-late' if fresh[1:] == [i] }}{{ ' is-win' if i in win }}"
+                        {{ 'disabled' if mark != " " or game.over }}
+                        aria-label="{{ mark ~ ' in ' ~ spots[i] if mark != " " else 'Play ' ~ spots[i] }}">
+                    {% if mark == "X" %}
+                        <svg class="mark mark-x" viewBox="0 0 100 100" aria-hidden="true">
+                            <line x1="30" y1="30" x2="70" y2="70"/>
+                            <line x1="70" y1="30" x2="30" y2="70"/>
+                        </svg>
+                    {% elif mark == "O" %}
+                        <svg class="mark mark-o" viewBox="0 0 100 100" aria-hidden="true">
+                            <circle cx="50" cy="50" r="21"/>
+                        </svg>
+                    {% endif %}
+                </button>
+            {% endfor %}
+        </form>
+
+        <form method="post" action="{{ url_for('new') }}">
+            <button type="submit" class="btn">New game</button>
+        </form>
+    </section>
+
+    <aside class="rail">
+        <section class="panel">
+            <h2>Opponent</h2>
+            <form method="post" action="{{ url_for('settings') }}" class="segmented mode">
+                <button type="submit" name="mode" value="bot"
+                        class="segment{{ ' is-on' if mode == 'bot' }}">Bot</button>
+                <button type="submit" name="mode" value="human"
+                        class="segment{{ ' is-on' if mode == 'human' }}">Two players</button>
+            </form>
+        </section>
+
+        {% if mode == 'bot' %}
+            <section class="panel">
+                <h2>You play</h2>
+                <form method="post" action="{{ url_for('settings') }}" class="segmented side">
+                    <button type="submit" name="side" value="X"
+                            class="segment seg-icon-btn{{ ' is-on' if human == 'X' }}"
+                            aria-label="Play as X, first">
+                        <svg class="seg-icon seg-icon-x" viewBox="0 0 100 100" aria-hidden="true">
+                            <line x1="30" y1="30" x2="70" y2="70"/>
+                            <line x1="70" y1="30" x2="30" y2="70"/>
+                        </svg>
+                        <span class="seg-note">first</span>
+                    </button>
+                    <button type="submit" name="side" value="O"
+                            class="segment seg-icon-btn{{ ' is-on' if human == 'O' }}"
+                            aria-label="Play as O, second">
+                        <svg class="seg-icon seg-icon-o" viewBox="0 0 100 100" aria-hidden="true">
+                            <circle cx="50" cy="50" r="28"/>
+                        </svg>
+                        <span class="seg-note">second</span>
+                    </button>
+                </form>
+            </section>
+
+            <section class="panel">
+                <h2>Difficulty</h2>
+                <form method="post" action="{{ url_for('settings') }}" class="levels">
+                    {% for name in levels %}
+                        <button type="submit" name="level" value="{{ name }}"
+                                class="level{{ ' is-on' if level == name }}"
+                                {{ 'aria-current=true'|safe if level == name }}>
+                            <span class="dot" aria-hidden="true"></span>
+                            <span class="level-text">
+                                <span class="level-name">{{ name }}</span>
+                                <span class="level-note">{{ blurbs[name] }}</span>
+                            </span>
+                        </button>
+                    {% endfor %}
+                </form>
+            </section>
+        {% endif %}
+
+        <section class="panel">
+            <h2>Games won</h2>
+            <dl class="tally">
+                <div>
+                    <dt><span class="chip chip-x">X</span>{{ labels["X"] }}</dt>
+                    <dd>{{ score["X"] }}</dd>
+                </div>
+                <div>
+                    <dt><span class="chip chip-o">O</span>{{ labels["O"] }}</dt>
+                    <dd>{{ score["O"] }}</dd>
+                </div>
+                <div>
+                    <dt><span class="chip">&ndash;</span>Draws</dt>
+                    <dd>{{ score["draw"] }}</dd>
+                </div>
+            </dl>
+            <form method="post" action="{{ url_for('reset_score') }}">
+                <button type="submit" class="link">Clear scores</button>
+            </form>
+        </section>
+    </aside>
+</main>
+</body>
+</html>
